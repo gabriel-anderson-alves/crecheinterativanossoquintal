@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#059669">
+  <title>Portal dos Pais - Creche Nosso Quintal</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="/icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ===== MOBILE-FIRST ===== */
+    html, body { height: 100%; margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    #app-shell { height: 100vh; height: 100dvh; width: 100%; }
+    main { -webkit-overflow-scrolling: touch; }
+    button, select, label, a { touch-action: manipulation; }
+    button { min-height: 40px; cursor: pointer; }
+    .pais-grid, .pais-left, .pais-right { display: contents; }
+
+    /* ===== TABLET (768px - 1023px) ===== */
+    @media (min-width: 768px) and (max-width: 1023px) {
+      html { background: #e2e8f0; }
+      #app-shell { max-width: 720px; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,.15); background: #fff; }
+    }
+
+    /* ===== DESKTOP (>= 1024px) ===== */
+    @media (min-width: 1024px) {
+      html, body { background: #f1f5f9; }
+      #app-shell { max-width: none; margin: 0; box-shadow: none; background: #f1f5f9;
+        display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      #main-header { grid-column: 1 / -1; grid-row: 1; }
+      #main-header > div { padding: 0 2rem; height: 64px; }
+      #main-header .font-bold.text-base { font-size: 1.125rem; }
+      #user-role-label { max-width: 260px; font-size: 11px; padding: 6px 12px; }
+      main { grid-column: 2; grid-row: 2; background: #f1f5f9 !important; }
+      #bottom-nav { grid-column: 1; grid-row: 2; border-top: 0; border-right: 1px solid #e2e8f0; padding: 1.25rem .75rem; }
+      #app-shell:has(#bottom-nav.hidden) main { grid-column: 1 / -1; }
+
+      main.no-scrollbar::-webkit-scrollbar { display: block; width: 10px; }
+      main.no-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+      main.no-scrollbar { scrollbar-width: thin !important; scrollbar-color: #cbd5e1 transparent; }
+
+      #dropdown-notif { left: auto !important; right: 2rem !important; width: 380px; max-width: 380px !important; top: 72px !important; margin-left: 0 !important; }
+
+      #view-pais { background: transparent !important; height: auto !important; }
+      #card-aluno-pais { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 3rem !important; }
+      .pais-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+      .pais-left, .pais-right { display: block; }
+      .pais-left { position: sticky; top: 0; }
+      .pais-left > *, .pais-right > * { border: 1px solid #e2e8f0 !important; overflow: hidden; }
+      .pais-left > :nth-child(1) { border-radius: 1rem 1rem 0 0; border-bottom-width: 0 !important; }
+      .pais-left > :nth-child(2) { border-radius: 0 0 1rem 1rem; }
+      .pais-right > :nth-child(1), .pais-right > :nth-child(3) { border-radius: 1rem 1rem 0 0; border-bottom-width: 0 !important; }
+      .pais-right > :nth-child(2), .pais-right > :nth-child(4) { border-radius: 0 0 1rem 1rem; }
+      .pais-right > :nth-child(2) { margin-bottom: 1.5rem; }
+
+      #modal-custom, #modal-upload, #modal-editar-pais { align-items: center !important; }
+      #modal-custom > div, #modal-upload > div, #modal-editar-pais > div { border-radius: 1.5rem !important; max-width: 460px; }
+    }
+
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; background-color: #ffffff; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input, select, textarea { font-size: 16px !important; }
+    @media (min-width: 640px) { input, select, textarea { font-size: 14px !important; } }
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="text-slate-900 antialiased overflow-hidden">
+<div id="app-shell" class="flex flex-col overflow-hidden">
+
+  <header id="main-header" class="bg-emerald-600 text-white shrink-0 shadow-sm z-50 pt-safe">
+    <div class="px-4 h-14 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <img id="header-logo" src="" class="h-8 w-auto object-contain hidden rounded">
+        <i id="header-icon" class="fa-solid fa-child-reaching text-xl"></i>
+        <span class="font-bold text-base tracking-wide">Creche Nosso Quintal</span>
+      </div>
+      <div id="nav-user-area" class="flex items-center space-x-2">
+        <div>
+          <button onclick="toggleNotificacoes()" class="relative p-2 text-white active:opacity-50 transition">
+            <i class="fa-solid fa-bell text-lg"></i>
+            <span id="notif-badge" class="absolute top-1 right-1 bg-red-500 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center border border-emerald-600 hidden">0</span>
+          </button>
+          <div id="dropdown-notif" style="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top, 0px) + 60px);max-width:420px;margin-left:auto" class="bg-white text-slate-800 rounded-xl shadow-2xl border border-slate-100 p-3 hidden z-[90]">
+            <div class="flex justify-between items-center border-b pb-2 mb-2">
+              <span class="font-bold text-xs uppercase text-emerald-700">Notificações</span>
+              <div class="flex space-x-3">
+                <button onclick="marcarNotificacoesComoLidas()" class="text-emerald-600 text-xs font-bold hover:underline">Marcar Lidos</button>
+                <button onclick="toggleNotificacoes()" class="text-slate-400 text-xs font-bold hover:underline">Fechar</button>
+              </div>
+            </div>
+            <div id="lista-notificacoes" class="space-y-2 max-h-[60vh] overflow-y-auto no-scrollbar">
+              <p class="text-slate-400 text-center py-2 text-xs">Nenhuma notificação.</p>
+            </div>
+          </div>
+        </div>
+        <span id="user-role-label" class="text-[10px] bg-emerald-700 px-2 py-1 rounded-full font-bold uppercase truncate max-w-[100px]"></span>
+        <button onclick="logout()" class="p-2 text-white active:opacity-50 transition">
+          <i class="fa-solid fa-right-from-bracket text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow overflow-y-auto no-scrollbar relative flex flex-col bg-slate-50">
+    <section id="view-pais" class="flex flex-col h-full fade-in w-full">
+      <div id="card-aluno-pais" class="pb-6"></div>
+    </section>
+  </main>
+
+  <!-- MODAL CUSTOM -->
+  <div id="modal-custom" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-end justify-center z-[100]">
+    <div class="bg-white rounded-t-3xl w-full max-w-md p-6 space-y-4 shadow-2xl text-center pb-safe fade-in">
+      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
+      <div id="modal-custom-icone" class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl"><i class="fa-solid fa-circle-info"></i></div>
+      <h3 id="modal-custom-titulo" class="text-lg font-bold text-slate-900">Aviso</h3>
+      <p id="modal-custom-mensagem" class="text-sm text-slate-600"></p>
+      <div id="modal-custom-botoes" class="flex flex-col pt-4">
+        <button onclick="fecharModalCustom()" class="w-full px-6 py-3.5 bg-emerald-600 text-white rounded-xl text-sm font-bold active:scale-[0.98]">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL UPLOAD -->
+  <div id="modal-upload" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-end justify-center z-[100]">
+    <div class="bg-white rounded-t-3xl w-full max-w-md p-6 space-y-4 shadow-2xl pb-safe fade-in">
+      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+      <h3 class="text-xl font-bold text-slate-900">Enviar Arquivo</h3>
+      <input type="hidden" id="upload-aluno-id">
+      <select id="upload-tipo" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium appearance-none">
+        <option value="Receita Médica">Receita Médica / Remédio</option>
+        <option value="Documento">Documento / Atestado</option>
+        <option value="Outros">Outros</option>
+      </select>
+      <input type="file" id="arquivo-input" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-emerald-100 file:text-emerald-700">
+      <div class="flex space-x-3 pt-4">
+        <button onclick="fecharModalUpload()" class="w-full px-5 py-3.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-bold active:scale-[0.98]">Cancelar</button>
+        <button onclick="enviarArquivoDrive()" class="w-full px-5 py-3.5 bg-emerald-600 text-white rounded-xl text-sm font-bold active:scale-[0.98]">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR FICHA -->
+  <div id="modal-editar-pais" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-end justify-center z-[100]">
+    <div class="bg-white rounded-t-3xl w-full max-w-md p-6 space-y-4 shadow-2xl max-h-[90vh] max-h-[90dvh] overflow-y-auto no-scrollbar pb-safe fade-in">
+      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+      <h3 class="text-xl font-bold text-slate-900">Atualizar Ficha</h3>
+      <p class="text-xs text-slate-500">Mantenha as informações médicas e contatos sempre atualizados.</p>
+      
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Tipo Sanguíneo</label>
+          <select id="pais-tipo-sanguineo" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium appearance-none">
+            <option value="">Selecione</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Telefone</label>
+          <input type="text" id="pais-telefone" placeholder="(DD) 99999-9999" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium">
+        </div>
+      </div>
+      
+      <div class="mt-3">
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Endereço Completo</label>
+        <input type="text" id="pais-endereco" placeholder="Rua, Número, Bairro" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium">
+      </div>
+      
+      <div class="mt-3">
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Alergias / Medicamentos</label>
+        <textarea id="pais-alergias" rows="3" placeholder="Descreva aqui..." class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium"></textarea>
+      </div>
+      
+      <div class="space-y-2 mt-4 pt-3 border-t border-slate-100">
+        <label class="block text-xs font-bold text-slate-500 uppercase ml-1 mb-1">Autorizados a Buscar</label>
+        <input type="text" id="pais-autorizado1" placeholder="1. Nome" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium">
+        <input type="text" id="pais-autorizado2" placeholder="2. Nome" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium">
+        <input type="text" id="pais-autorizado3" placeholder="3. Nome" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium">
+      </div>
+
+      <div class="flex space-x-3 pt-4">
+        <button onclick="fecharModalEditarPais()" class="w-full px-5 py-3.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-bold active:scale-[0.98]">Cancelar</button>
+        <button onclick="salvarFichaPais()" class="w-full px-5 py-3.5 bg-emerald-600 text-white rounded-xl text-sm font-bold active:scale-[0.98]">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // TRAVA DE SEGURANÇA MÁXIMA (ROTA PROTEGIDA)
+    // ==========================================
+    const sessaoSalva = localStorage.getItem('creche_sessao');
+    if (!sessaoSalva) {
+      window.location.href = 'index.html'; // Expulsa se não tiver token
+      throw new Error("Acesso negado");
+    }
+    const usuarioLogado = JSON.parse(sessaoSalva);
+    if (usuarioLogado.tipo !== 'pais') {
+      window.location.href = 'index.html'; // Expulsa se for admin tentando acessar painel de pais
+      throw new Error("Acesso negado");
+    }
+
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwyMurFUP6JsQifCebsWtHEjM9kobH90KQBm8-nM-WFBcsr50nj39Vx2AHZGT5KZ8zD5w/exec"; 
+
+    async function apiCall(action, payload = {}) {
+      try {
+        if (usuarioLogado && usuarioLogado.token) {
+          payload.token = usuarioLogado.token;
+        }
+        const response = await fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, payload }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+        if (!response.ok) throw new Error("Erro de rede");
+        const text = await response.text();
+        if (text.startsWith("<!DOCTYPE")) throw new Error("CORS/Redirecionamento no GAS.");
+        
+        const data = JSON.parse(text);
+        if (data && data.mensagem === "Sessão expirada") {
+          logout();
+          mostrarAlerta("Sessão Expirada", "Por questões de segurança, seu acesso expirou. Por favor, faça login novamente.");
+          return data;
+        }
+        return data;
+      } catch (error) {
+        console.error("API Error:", error);
+        return { sucesso: false, mensagem: "Erro de conexão. " + error.message };
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => console.log('SW erro:', err));
+      });
+    }
+
+    let alunoPaisCache = null;
+
+    function sanitizeHTML(str) {
+      if (!str) return '';
+      return String(str).replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function carregarLogoLocal() {
+      let logoUrl = localStorage.getItem('creche_logo');
+      if (logoUrl) {
+        document.getElementById('header-logo').src = logoUrl;
+        document.getElementById('header-logo').classList.remove('hidden');
+        document.getElementById('header-icon').classList.add('hidden');
+        const favicon = document.getElementById('dynamic-favicon');
+        if (favicon) favicon.href = logoUrl;
+      }
+    }
+
+    window.onload = function() {
+      carregarLogoLocal();
+      document.getElementById('user-role-label').innerText = sanitizeHTML(usuarioLogado.nomeAluno);
+      carregarPais();
+      carregarNotificacoes();
+    };
+
+    function formatarDataBonita(dataStr) {
+      if (!dataStr) return "";
+      let data;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dataStr)) {
+        const [ano, mes, dia] = dataStr.split('-');
+        data = new Date(ano, mes - 1, dia);
+      } else {
+        data = new Date(dataStr);
+      }
+      if (isNaN(data.getTime())) return dataStr; 
+      const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+      const diaSemana = diasSemana[data.getDay()];
+      const dia = String(data.getDate()).padStart(2, '0');
+      const mes = String(data.getMonth() + 1).padStart(2, '0');
+      const ano = data.getFullYear();
+      return `${diaSemana}, ${dia}/${mes}/${ano}`;
+    }
+
+    function mostrarAlerta(titulo, mensagem) {
+      document.getElementById('modal-custom-titulo').innerText = titulo;
+      document.getElementById('modal-custom-mensagem').innerText = mensagem;
+      document.getElementById('modal-custom-botoes').innerHTML = '<button onclick="fecharModalCustom()" class="w-full px-6 py-3.5 bg-emerald-600 text-white rounded-xl text-sm font-bold active:scale-[0.98]">OK</button>';
+      document.getElementById('modal-custom').classList.remove('hidden');
+    }
+
+    function fecharModalCustom() { document.getElementById('modal-custom').classList.add('hidden'); }
+
+    function logout() {
+      localStorage.removeItem('creche_sessao');
+      window.location.href = 'index.html';
+    }
+
+    async function carregarPais() {
+      const container = document.getElementById('card-aluno-pais');
+      if (!container) return;
+      container.innerHTML = '<div class="text-center py-10"><i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-500 mb-2"></i><p class="text-slate-500 font-medium text-sm">Carregando...</p></div>';
+      
+      const dados = await apiCall('getDadosTelaPais', { alunoId: usuarioLogado.alunoId });
+      
+      if (!dados || dados.mensagem) { 
+        container.innerHTML = '<p class="text-center text-red-500 py-6 font-bold text-sm">Erro de conexão.</p>'; 
+        return; 
+      }
+      
+      let aluno = dados.aluno;
+      let relatorios = dados.relatorios || [];
+      let arquivos = dados.arquivos || [];
+      
+      if (!aluno) { container.innerHTML = '<p class="text-center text-red-500 py-6 font-bold text-sm">Erro ao carregar dados.</p>'; return; }
+      
+      alunoPaisCache = aluno; 
+      
+      let relHtml = relatorios.map(function(r) {
+        return '<div class="p-4 border-b border-slate-100 bg-white"><div class="flex justify-between items-center mb-2"><span class="font-bold text-emerald-700 text-sm">' + formatarDataBonita(r.data) + '</span></div>' +
+          '<div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg">' +
+          '<div><b class="text-slate-800">Manhã:</b> ' + sanitizeHTML(r.lancheManha || '') + '</div><div><b class="text-slate-800">Almoço:</b> ' + sanitizeHTML(r.almoco || '') + '</div>' +
+          '<div><b class="text-slate-800">Sono:</b> ' + sanitizeHTML(r.sono || '') + '</div><div><b class="text-slate-800">Cocô:</b> ' + sanitizeHTML(r.coco || '0') + '</div></div>' +
+          (r.observacoesGerais ? '<p class="text-xs text-slate-500 mt-2"><b class="text-slate-700">Obs:</b> ' + sanitizeHTML(r.observacoesGerais) + '</p>' : '') + '</div>';
+      }).join('');
+      if(!relHtml) relHtml = '<div class="text-center py-8"><p class="text-xs text-slate-400 font-medium">Nenhum relatório publicado.</p></div>';
+      
+      let arqHtml = arquivos.map(function(ar) {
+        return '<div class="flex justify-between items-center p-4 border-b border-slate-100 bg-white"><a href="' + ar.urlDrive + '" target="_blank" class="text-emerald-600 font-bold text-sm truncate flex items-center"><i class="fa-solid fa-file-arrow-down mr-2"></i> ' + sanitizeHTML(ar.tipo) + ': ' + sanitizeHTML(ar.nomeArquivo) + '</a></div>';
+      }).join('');
+      if(!arqHtml) arqHtml = '<div class="text-center py-8"><p class="text-xs text-slate-400 font-medium">Nenhum documento.</p></div>';
+      
+      let fotoHtml = aluno.fotoUrl ? '<img src="' + aluno.fotoUrl + '" class="w-full h-full object-cover" onerror="this.src=\'https://via.placeholder.com/120?text=Sem+Foto\'">' : '<i class="fa-solid fa-child text-4xl text-slate-400"></i>';
+      
+      let fichaHtml = '<div class="bg-white p-4 border-b border-slate-200 space-y-3">' +
+          '<div class="flex justify-between items-center"><label class="block text-xs font-bold text-slate-500 uppercase">Ficha Médica e Contatos</label>' +
+          '<button onclick="abrirModalEditarPais()" class="text-emerald-600 text-[10px] font-bold bg-emerald-50 px-2 py-1 rounded active:opacity-50"><i class="fa-solid fa-pen"></i> Editar</button></div>' +
+          (aluno.tipoSanguineo ? '<div class="text-xs"><span class="text-slate-400">Sangue:</span> <b class="text-red-500">' + sanitizeHTML(aluno.tipoSanguineo) + '</b></div>' : '') +
+          (aluno.alergias ? '<div class="text-xs bg-red-50 p-2 rounded border border-red-100"><span class="text-red-400 font-bold block mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Alergias/Medicamentos:</span> <span class="text-slate-700">' + sanitizeHTML(aluno.alergias) + '</span></div>' : '') +
+          (aluno.telefone ? '<div class="text-xs"><span class="text-slate-400">Telefone:</span> ' + sanitizeHTML(aluno.telefone) + '</div>' : '') +
+          (aluno.endereco ? '<div class="text-xs"><span class="text-slate-400">Endereço:</span> ' + sanitizeHTML(aluno.endereco) + '</div>' : '') +
+          '<div class="pt-2 border-t border-slate-100">' +
+          '<span class="text-slate-400 text-[10px] uppercase font-bold block mb-1">Autorizados a Buscar:</span>' +
+          (aluno.autorizado1 ? '<div class="text-xs">1. ' + sanitizeHTML(aluno.autorizado1) + '</div>' : '') +
+          (aluno.autorizado2 ? '<div class="text-xs">2. ' + sanitizeHTML(aluno.autorizado2) + '</div>' : '') +
+          (aluno.autorizado3 ? '<div class="text-xs">3. ' + sanitizeHTML(aluno.autorizado3) + '</div>' : '') +
+          (!aluno.autorizado1 && !aluno.autorizado2 && !aluno.autorizado3 ? '<div class="text-[10px] text-slate-400 italic">Nenhum cadastrado</div>' : '') +
+          '</div></div>';
+
+      container.innerHTML = '<div class="pais-grid"><div class="pais-left">' +
+        '<div class="bg-white p-6 flex flex-col items-center border-b border-slate-200"><div class="w-24 h-24 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden mb-3">' + fotoHtml + '</div>' +
+        '<h2 class="text-xl font-bold text-slate-900">' + sanitizeHTML(aluno.nome) + '</h2><p class="text-xs text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded-md mt-1">' + sanitizeHTML(aluno.turma) + '</p></div>' +
+        fichaHtml +
+        '<div class="bg-white p-4 border-b border-slate-200"><label class="block text-xs font-bold text-slate-500 mb-2">Alterar Senha</label>' +
+        '<div class="flex space-x-2"><input type="password" id="nova-senha-pais" placeholder="Nova senha" class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm flex-grow focus:outline-none focus:border-emerald-500">' +
+        '<button onclick="salvarNovaSenhaPais()" class="bg-slate-800 text-white text-xs font-bold px-4 rounded-lg active:opacity-50">Salvar</button></div></div></div>' +
+        '<div class="pais-right"><div class="bg-slate-50 border-b border-slate-200 px-4 py-2"><h3 class="text-xs font-bold text-slate-600 uppercase">Diário de Bordo</h3></div>' +
+        '<div class="bg-white">' + relHtml + '</div><div class="bg-slate-50 border-y border-slate-200 px-4 py-2 flex justify-between items-center"><h3 class="text-xs font-bold text-slate-600 uppercase">Documentos</h3>' +
+        '<button onclick="abrirModalUpload(\'' + aluno.id + '\')" class="text-emerald-600 text-xs font-bold active:opacity-50"><i class="fa-solid fa-plus mr-1"></i> Enviar</button></div>' +
+        '<div class="bg-white">' + arqHtml + '</div></div></div>';
+    }
+
+    function abrirModalEditarPais() {
+      if (!alunoPaisCache) return;
+      document.getElementById('pais-tipo-sanguineo').value = alunoPaisCache.tipoSanguineo || "";
+      document.getElementById('pais-telefone').value = alunoPaisCache.telefone || "";
+      document.getElementById('pais-endereco').value = alunoPaisCache.endereco || "";
+      document.getElementById('pais-alergias').value = alunoPaisCache.alergias || "";
+      document.getElementById('pais-autorizado1').value = alunoPaisCache.autorizado1 || "";
+      document.getElementById('pais-autorizado2').value = alunoPaisCache.autorizado2 || "";
+      document.getElementById('pais-autorizado3').value = alunoPaisCache.autorizado3 || "";
+      document.getElementById('modal-editar-pais').classList.remove('hidden');
+    }
+
+    function fecharModalEditarPais() { document.getElementById('modal-editar-pais').classList.add('hidden'); }
+
+    async function salvarFichaPais() {
+      if (!alunoPaisCache) return;
+      
+      let alunoObj = {
+        id: alunoPaisCache.id,
+        nome: alunoPaisCache.nome,
+        turma: alunoPaisCache.turma,
+        responsavelEmail: alunoPaisCache.responsavelEmail,
+        senha: alunoPaisCache.senha,
+        fotoUrl: alunoPaisCache.fotoUrl,
+        tipoSanguineo: document.getElementById('pais-tipo-sanguineo').value,
+        telefone: document.getElementById('pais-telefone').value,
+        endereco: document.getElementById('pais-endereco').value,
+        alergias: document.getElementById('pais-alergias').value,
+        autorizado1: document.getElementById('pais-autorizado1').value,
+        autorizado2: document.getElementById('pais-autorizado2').value,
+        autorizado3: document.getElementById('pais-autorizado3').value
+      };
+
+      const res = await apiCall('salvarAluno', { aluno: alunoObj });
+      
+      if (res.sucesso) {
+        mostrarAlerta("Sucesso", "Ficha médica e contatos atualizados!");
+        fecharModalEditarPais();
+        carregarPais();
+      } else {
+        mostrarAlerta("Erro", "Falha ao atualizar: " + res.mensagem);
+      }
+    }
+
+    async function salvarNovaSenhaPais() {
+      const novaSenha = document.getElementById('nova-senha-pais').value;
+      if (!novaSenha) { mostrarAlerta("Atenção", "Digite a nova senha!"); return; }
+      
+      const res = await apiCall('alterarSenhaPais', { alunoId: usuarioLogado.alunoId, novaSenha });
+      if (res.sucesso) mostrarAlerta("Sucesso", "Senha alterada!");
+      else mostrarAlerta("Erro", "Falha ao alterar.");
+    }
+
+    function abrirModalUpload(alunoId) {
+      document.getElementById('upload-aluno-id').value = alunoId || usuarioLogado.alunoId;
+      document.getElementById('modal-upload').classList.remove('hidden');
+    }
+    function fecharModalUpload() { document.getElementById('modal-upload').classList.add('hidden'); }
+
+    async function enviarArquivoDrive() {
+      const alunoId = document.getElementById('upload-aluno-id').value;
+      const tipo = document.getElementById('upload-tipo').value;
+      const fileInput = document.getElementById('arquivo-input');
+      
+      if (fileInput.files.length === 0) { mostrarAlerta("Atenção", "Selecione um arquivo!"); return; }
+      
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const base64Data = e.target.result.split(',')[1];
+        const res = await apiCall('uploadArquivo', { data: base64Data, mimeType: file.type, nome: file.name, alunoId: alunoId, alunoNome: usuarioLogado.nomeAluno || "Aluno", tipo: tipo });
+        
+        if (res.sucesso) {
+          mostrarAlerta("Sucesso", "Arquivo enviado!");
+          fecharModalUpload();
+          document.getElementById('arquivo-input').value = '';
+          carregarPais();
+        } else {
+          mostrarAlerta("Erro", "Erro: " + res.mensagem);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleNotificacoes() {
+      document.getElementById('dropdown-notif').classList.toggle('hidden');
+      if (!document.getElementById('dropdown-notif').classList.contains('hidden')) { carregarNotificacoes(); }
+    }
+
+    async function carregarNotificacoes() {
+      const notifs = await apiCall('getNotificacoes', { alunoId: usuarioLogado.alunoId });
+      const lista = document.getElementById('lista-notificacoes');
+      const badge = document.getElementById('notif-badge');
+      if (!lista || !badge) return;
+      
+      lista.innerHTML = '';
+      let listaNotifs = notifs || [];
+      if (listaNotifs.length === 0) {
+        lista.innerHTML = '<p class="text-slate-400 text-center py-2 text-xs">Nenhuma notificação.</p>'; 
+        badge.classList.add('hidden'); 
+        return;
+      }
+
+      let userId = usuarioLogado.alunoId;
+      let notifLidas = JSON.parse(localStorage.getItem('creche_notif_lidas_' + userId)) || [];
+      let naoLidas = listaNotifs.filter(n => !notifLidas.includes(String(n.id)));
+      
+      if (naoLidas.length > 0) {
+        badge.innerText = naoLidas.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      
+      listaNotifs.forEach(function(n) {
+        let isLida = notifLidas.includes(String(n.id));
+        let item = document.createElement('div');
+        item.className = isLida ? "p-2 bg-white rounded-lg border border-slate-100 space-y-1 opacity-60" : "p-2 bg-emerald-50/50 rounded-lg border border-emerald-100 space-y-1 relative";
+        let indicadorNovo = isLida ? '' : '<span class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full"></span>';
+        item.innerHTML = indicadorNovo + 
+          '<div class="font-bold text-emerald-700 text-xs pr-3">' + sanitizeHTML(n.titulo) + '</div>' +
+          '<div class="text-slate-600 text-[11px] leading-tight">' + sanitizeHTML(n.mensagem) + '</div>' +
+          '<div class="text-[9px] text-slate-400 font-medium">' + new Date(n.dataHora).toLocaleString() + '</div>';
+        lista.appendChild(item);
+      });
+    }
+
+    async function marcarNotificacoesComoLidas() {
+      const notifs = await apiCall('getNotificacoes', { alunoId: usuarioLogado.alunoId });
+      let listaNotifs = notifs || [];
+      if (listaNotifs.length === 0) return;
+      let idsLidos = listaNotifs.map(n => String(n.id));
+      localStorage.setItem('creche_notif_lidas_' + usuarioLogado.alunoId, JSON.stringify(idsLidos));
+      document.getElementById('notif-badge').classList.add('hidden');
+      carregarNotificacoes();
+    }
+  </script>
+</div>
+</body>
+</html>
