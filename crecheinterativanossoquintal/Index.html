@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#059669">
+  <title>Login - Creche Nosso Quintal</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="/icon-192.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    html, body { height: 100%; margin: 0; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; background-color: #ffffff; }
+    input, select { font-size: 16px !important; }
+    @media (min-width: 640px) { input, select { font-size: 14px !important; } }
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="text-slate-900 antialiased min-h-screen flex flex-col bg-slate-50">
+
+  <main class="flex-grow flex flex-col justify-center px-6 py-10 fade-in">
+    <div class="text-center mb-10 mt-10">
+      <img id="login-logo" src="" class="h-24 w-auto object-contain mx-auto mb-6 hidden drop-shadow-md">
+      <div id="login-icon-container" class="bg-emerald-100 text-emerald-600 w-24 h-24 rounded-[2rem] flex items-center justify-center mx-auto mb-6 shadow-sm">
+        <i class="fa-solid fa-child-reaching text-5xl"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Acesso ao Portal</h1>
+      <p class="text-sm text-slate-500">Creche Nosso Quintal</p>
+    </div>
+
+    <div class="space-y-4 max-w-sm mx-auto w-full bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Perfil de Acesso</label>
+        <select id="login-tipo" onchange="alternarTipoLogin()" class="w-full bg-slate-100 border-none rounded-xl p-4 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500 appearance-none">
+          <option value="admin">Equipe / Professora</option>
+          <option value="pais">Pais / Responsável</option>
+        </select>
+      </div>
+      <div id="div-email-pais" class="hidden">
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">E-mail</label>
+        <input type="email" id="login-email" placeholder="seu.email@exemplo.com" class="w-full bg-slate-100 border-none rounded-xl p-4 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5 ml-1">Senha de Acesso</label>
+        <input type="password" id="login-senha" placeholder="Digite sua senha" class="w-full bg-slate-100 border-none rounded-xl p-4 text-slate-800 font-medium focus:ring-2 focus:ring-emerald-500">
+      </div>
+      <button onclick="tentarLogin()" class="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl transition-all shadow-md active:scale-[0.98] text-base mt-2">
+        Entrar
+      </button>
+      <div class="flex justify-between items-center text-xs pt-4">
+        <button onclick="abrirModalEsqueceuSenha()" class="text-emerald-600 font-bold">Esqueceu a senha?</button>
+        <span class="text-slate-400 font-medium">v9.0 Secure</span>
+      </div>
+      <p id="login-erro" class="text-red-500 text-sm text-center mt-2 hidden font-bold bg-red-50 p-3 rounded-xl"></p>
+    </div>
+  </main>
+
+  <!-- MODAL ESQUECEU SENHA -->
+  <div id="modal-esqueceu" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex items-end justify-center z-[100]">
+    <div class="bg-white rounded-t-3xl w-full max-w-md p-6 space-y-4 shadow-2xl pb-safe fade-in">
+      <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-2"></div>
+      <h3 class="text-xl font-bold text-slate-900">Recuperar Senha</h3>
+      <p class="text-sm text-slate-500 font-medium">Digite seu e-mail. Enviaremos uma nova senha temporária.</p>
+      <input type="email" id="recup-email" placeholder="email@exemplo.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm font-medium">
+      <div class="flex space-x-3 pt-4">
+        <button onclick="fecharModalEsqueceuSenha()" class="w-full px-5 py-3.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-bold active:scale-[0.98]">Cancelar</button>
+        <button onclick="enviarRecuperacaoSenha()" class="w-full px-5 py-3.5 bg-emerald-600 text-white rounded-xl text-sm font-bold active:scale-[0.98]">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwyMurFUP6JsQifCebsWtHEjM9kobH90KQBm8-nM-WFBcsr50nj39Vx2AHZGT5KZ8zD5w/exec"; 
+
+    async function apiCall(action, payload = {}) {
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, payload }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+        if (!response.ok) throw new Error("Erro de rede");
+        const text = await response.text();
+        if (text.startsWith("<!DOCTYPE")) throw new Error("CORS/Redirecionamento no GAS.");
+        return JSON.parse(text);
+      } catch (error) {
+        console.error("API Error:", error);
+        return { sucesso: false, mensagem: "Erro de conexão. " + error.message };
+      }
+    }
+
+    function carregarLogoLocal() {
+      let logoUrl = localStorage.getItem('creche_logo');
+      if (logoUrl) {
+        document.getElementById('login-logo').src = logoUrl;
+        document.getElementById('login-logo').classList.remove('hidden');
+        document.getElementById('login-icon-container').classList.add('hidden');
+        const favicon = document.getElementById('dynamic-favicon');
+        if (favicon) favicon.href = logoUrl;
+      }
+    }
+
+    window.onload = function() {
+      carregarLogoLocal();
+      // Se já estiver logado, redireciona imediatamente
+      const sessaoSalva = localStorage.getItem('creche_sessao');
+      if (sessaoSalva) {
+        const user = JSON.parse(sessaoSalva);
+        if (user.tipo === 'admin') window.location.href = 'admin.html';
+        else if (user.tipo === 'pais') window.location.href = 'pais.html';
+      }
+    };
+
+    function alternarTipoLogin() {
+      const tipo = document.getElementById('login-tipo').value;
+      const divEmail = document.getElementById('div-email-pais');
+      if (tipo === 'pais') divEmail.classList.remove('hidden');
+      else divEmail.classList.add('hidden');
+    }
+
+    async function tentarLogin() {
+      const tipo = document.getElementById('login-tipo').value;
+      const senha = document.getElementById('login-senha').value.trim();
+      const email = document.getElementById('login-email').value.trim();
+      const erroEl = document.getElementById('login-erro');
+      
+      if (!senha) {
+        erroEl.innerText = "Por favor, digite a senha.";
+        erroEl.classList.remove('hidden');
+        return;
+      }
+      erroEl.classList.add('hidden');
+      
+      const res = await apiCall('fazerLogin', { senha, tipo, email });
+      
+      if (res.sucesso) {
+        localStorage.setItem('creche_sessao', JSON.stringify(res));
+        if (res.tipo === 'admin' && res.logoUrl) {
+          localStorage.setItem('creche_logo', res.logoUrl);
+        }
+        if (res.tipo === 'admin') window.location.href = 'admin.html';
+        else window.location.href = 'pais.html';
+      } else {
+        erroEl.innerText = res.mensagem;
+        erroEl.classList.remove('hidden');
+      }
+    }
+
+    function abrirModalEsqueceuSenha() { document.getElementById('modal-esqueceu').classList.remove('hidden'); }
+    function fecharModalEsqueceuSenha() { document.getElementById('modal-esqueceu').classList.add('hidden'); }
+    
+    async function enviarRecuperacaoSenha() {
+      const email = document.getElementById('recup-email').value.trim();
+      if (!email) { alert("Digite o e-mail!"); return; }
+      
+      const res = await apiCall('recuperarSenhaPorEmail', { email });
+      alert(res.mensagem);
+      if (res.sucesso) fecharModalEsqueceuSenha();
+    }
+  </script>
+</body>
+</html>
