@@ -203,12 +203,12 @@
     // ==========================================
     const sessaoSalva = localStorage.getItem('creche_sessao');
     if (!sessaoSalva) {
-      window.location.href = 'index.html'; // Expulsa se não tiver token
+      window.location.href = 'index.html';
       throw new Error("Acesso negado");
     }
     const usuarioLogado = JSON.parse(sessaoSalva);
     if (usuarioLogado.tipo !== 'pais') {
-      window.location.href = 'index.html'; // Expulsa se for admin tentando acessar painel de pais
+      window.location.href = 'index.html';
       throw new Error("Acesso negado");
     }
 
@@ -324,13 +324,20 @@
       
       alunoPaisCache = aluno; 
       
+      // AQUI ESTÁ A CORREÇÃO: Adicionamos os Lanches 1 e 2 na exibição
       let relHtml = relatorios.map(function(r) {
         return '<div class="p-4 border-b border-slate-100 bg-white"><div class="flex justify-between items-center mb-2"><span class="font-bold text-emerald-700 text-sm">' + formatarDataBonita(r.data) + '</span></div>' +
           '<div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg">' +
-          '<div><b class="text-slate-800">Manhã:</b> ' + sanitizeHTML(r.lancheManha || '') + '</div><div><b class="text-slate-800">Almoço:</b> ' + sanitizeHTML(r.almoco || '') + '</div>' +
-          '<div><b class="text-slate-800">Sono:</b> ' + sanitizeHTML(r.sono || '') + '</div><div><b class="text-slate-800">Cocô:</b> ' + sanitizeHTML(r.coco || '0') + '</div></div>' +
+          '<div><b class="text-slate-800">Manhã:</b> ' + sanitizeHTML(r.lancheManha || '') + '</div>' +
+          '<div><b class="text-slate-800">Almoço:</b> ' + sanitizeHTML(r.almoco || '') + '</div>' +
+          '<div><b class="text-slate-800">Sono:</b> ' + sanitizeHTML(r.sono || '') + '</div>' +
+          '<div><b class="text-slate-800">Cocô:</b> ' + sanitizeHTML(r.coco || '0') + '</div>' +
+          '<div><b class="text-slate-800">Lanche 1:</b> ' + sanitizeHTML(r.lancheTarde1 || '') + ' <span class="text-slate-500">(' + sanitizeHTML(r.obsLanche1 || '') + ')</span></div>' +
+          '<div><b class="text-slate-800">Lanche 2:</b> ' + sanitizeHTML(r.lancheTarde2 || '') + ' <span class="text-slate-500">(' + sanitizeHTML(r.obsLanche2 || '') + ')</span></div>' +
+          '</div>' +
           (r.observacoesGerais ? '<p class="text-xs text-slate-500 mt-2"><b class="text-slate-700">Obs:</b> ' + sanitizeHTML(r.observacoesGerais) + '</p>' : '') + '</div>';
       }).join('');
+      
       if(!relHtml) relHtml = '<div class="text-center py-8"><p class="text-xs text-slate-400 font-medium">Nenhum relatório publicado.</p></div>';
       
       let arqHtml = arquivos.map(function(ar) {
