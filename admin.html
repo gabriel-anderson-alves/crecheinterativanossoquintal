@@ -419,12 +419,12 @@
     // ==========================================
     const sessaoSalva = localStorage.getItem('creche_sessao');
     if (!sessaoSalva) {
-      window.location.href = 'index.html'; // Expulsa se não tiver token
-      throw new Error("Acesso negado"); // Para a execução do resto do script
+      window.location.href = 'index.html';
+      throw new Error("Acesso negado");
     }
     const usuarioLogado = JSON.parse(sessaoSalva);
     if (usuarioLogado.tipo !== 'admin') {
-      window.location.href = 'index.html'; // Expulsa se for pai tentando acessar painel admin
+      window.location.href = 'index.html';
       throw new Error("Acesso negado");
     }
 
@@ -673,6 +673,7 @@
         let aluno = alunosCache.find(function(a) { return String(a.id) === String(r.alunoId); });
         let div = document.createElement('div');
         div.className = "p-4 space-y-2";
+        // AQUI ESTÁ A CORREÇÃO DO HISTÓRICO (Adicionados os Lanches 1 e 2 e ajustado o grid para 3 colunas)
         div.innerHTML = '<div class="flex justify-between items-start">' +
           '<div><p class="font-bold text-slate-900 text-base">' + sanitizeHTML(aluno ? aluno.nome : 'Aluno') + '</p>' +
           '<p class="text-xs text-emerald-600 font-bold uppercase tracking-wider">' + sanitizeHTML(aluno ? aluno.turma : '-') + ' • ' + formatarDataBonita(r.data) + '</p></div>' +
@@ -680,11 +681,14 @@
             '<button onclick="prepararEdicaoRelatorio(\'' + r.id + '\')" class="p-2 text-blue-500 active:opacity-50"><i class="fa-solid fa-pen"></i></button>' +
             '<button onclick="excluirRelatorioPrompt(\'' + r.id + '\')" class="p-2 text-red-500 active:opacity-50"><i class="fa-solid fa-trash"></i></button>' +
           '</div></div>' +
-          '<div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg">' +
+          '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg">' +
           '<div><b class="text-slate-800">Manhã:</b> ' + sanitizeHTML(r.lancheManha || '') + ' (' + sanitizeHTML(r.obsManha || '') + ')</div>' +
           '<div><b class="text-slate-800">Almoço:</b> ' + sanitizeHTML(r.almoco || '') + ' (' + sanitizeHTML(r.obsAlmoco || '') + ')</div>' +
           '<div><b class="text-slate-800">Sono:</b> ' + sanitizeHTML(r.sono || '') + '</div>' +
-          '<div><b class="text-slate-800">Cocô:</b> ' + sanitizeHTML(r.coco || 'Nenhum') + '</div></div>' +
+          '<div><b class="text-slate-800">Cocô:</b> ' + sanitizeHTML(r.coco || 'Nenhum') + '</div>' +
+          '<div><b class="text-slate-800">Lanche 1:</b> ' + sanitizeHTML(r.lancheTarde1 || '') + ' <span class="text-slate-500">(' + sanitizeHTML(r.obsLanche1 || '') + ')</span></div>' +
+          '<div><b class="text-slate-800">Lanche 2:</b> ' + sanitizeHTML(r.lancheTarde2 || '') + ' <span class="text-slate-500">(' + sanitizeHTML(r.obsLanche2 || '') + ')</span></div>' +
+          '</div>' +
           (r.observacoesGerais ? '<p class="text-xs text-slate-500 mt-1"><b class="text-slate-700">Obs:</b> ' + sanitizeHTML(r.observacoesGerais) + '</p>' : '');
         container.appendChild(div);
       });
